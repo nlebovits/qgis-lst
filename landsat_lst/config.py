@@ -26,7 +26,7 @@ S3_CONFIG = {
 
 # Zarr dataset configuration
 ZARR_CONFIG = {
-    "variable_name": "lst",
+    "variable_name": "lst_p50",  # Median LST composite
     "crs": "EPSG:4326",
     "chunk_size": (500, 500),
     "nodata_value": -9999,

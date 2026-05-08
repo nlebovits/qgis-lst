@@ -39,7 +39,7 @@ class TestConfig:
         from landsat_lst.config import ZARR_CONFIG
 
         assert "variable_name" in ZARR_CONFIG
-        assert ZARR_CONFIG["variable_name"] == "lst"
+        assert ZARR_CONFIG["variable_name"] == "lst_p50"
 
     def test_date_range_valid(self):
         """DATE_RANGE should have valid start and end dates."""

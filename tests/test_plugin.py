@@ -31,6 +31,7 @@ class TestCheckDependencies:
         assert "rioxarray" in REQUIRED_PACKAGES
         assert "fsspec" in REQUIRED_PACKAGES
         assert "s3fs" in REQUIRED_PACKAGES
+        assert "zarr" in REQUIRED_PACKAGES
 
 
 class TestLandsatLSTPlugin:

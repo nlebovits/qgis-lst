@@ -3,7 +3,7 @@ import os
 from qgis.PyQt.QtGui import QIcon
 from qgis.PyQt.QtWidgets import QAction, QMessageBox
 
-REQUIRED_PACKAGES = ["xarray", "rioxarray", "fsspec", "s3fs"]
+REQUIRED_PACKAGES = ["xarray", "rioxarray", "fsspec", "s3fs", "zarr"]
 
 
 def check_dependencies():
@@ -48,12 +48,12 @@ class LandsatLSTPlugin:
             missing_str = ", ".join(missing)
             msg = (
                 f"<b>Missing required packages: {missing_str}</b><br><br>"
-                f"This plugin requires xarray, rioxarray, fsspec, and s3fs.<br><br>"
+                f"This plugin requires xarray, rioxarray, fsspec, s3fs, and zarr.<br><br>"
                 f"<b>To install, run in QGIS Python console:</b><br>"
                 f"<code>import subprocess, sys<br>"
                 f"subprocess.check_call([sys.executable, '-m', 'pip', 'install', "
-                f"'xarray', 'rioxarray', 'fsspec', 's3fs'])</code><br><br>"
-                f"Then restart QGIS."
+                f"'xarray', 'rioxarray', 'fsspec', 's3fs', 'zarr'])</code><br><br>"
+                f"<b>Then restart QGIS.</b>"
             )
             QMessageBox.critical(
                 self.iface.mainWindow(),

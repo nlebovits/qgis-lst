@@ -1,49 +1,49 @@
-name: Reporte de Bug
-description: Reportar un error o comportamiento inesperado
+name: Bug Report
+description: Report an error or unexpected behavior
 title: "[Bug]: "
 labels: ["bug", "needs-triage"]
 body:
   - type: markdown
     attributes:
       value: |
-        Gracias por reportar un bug. Por favor proporciona detalles para ayudarnos a reproducirlo.
+        Thanks for reporting a bug. Please provide details to help us reproduce it.
 
   - type: textarea
     id: description
     attributes:
-      label: Descripción del Bug
-      description: Descripción clara de lo que salió mal
-      placeholder: "Cuando intento cargar datos de población, el plugin se congela..."
+      label: Bug Description
+      description: Clear description of what went wrong
+      placeholder: "When loading LST data for tile N40W075, the plugin freezes..."
     validations:
       required: true
 
   - type: textarea
     id: reproduction
     attributes:
-      label: Pasos para Reproducir
-      description: Pasos mínimos para reproducir el problema
+      label: Steps to Reproduce
+      description: Minimal steps to reproduce the issue
       placeholder: |
-        1. Abrir QGIS
-        2. Ir a Plugins > Censo Argentino
-        3. Seleccionar variable "Población total"
-        4. Click en "Cargar"
-        5. Ver error...
+        1. Open QGIS
+        2. Go to Plugins > Landsat LST
+        3. Select tile "N40W075"
+        4. Click "Load"
+        5. See error...
     validations:
       required: true
 
   - type: textarea
     id: expected
     attributes:
-      label: Comportamiento Esperado
-      description: ¿Qué debería haber pasado?
+      label: Expected Behavior
+      description: What should have happened?
     validations:
       required: true
 
   - type: textarea
     id: actual
     attributes:
-      label: Comportamiento Actual
-      description: ¿Qué pasó realmente? Incluir mensajes de error.
+      label: Actual Behavior
+      description: What actually happened? Include error messages.
       render: shell
     validations:
       required: true
@@ -51,13 +51,13 @@ body:
   - type: textarea
     id: environment
     attributes:
-      label: Entorno
-      description: Detalles del sistema
+      label: Environment
+      description: System details
       value: |
-        - Sistema operativo: [ej. Ubuntu 22.04, Windows 11, macOS 14]
-        - Versión de QGIS: [ej. 3.34.0]
-        - Versión del plugin: [ver en Administrador de plugins]
-        - RAM disponible: [ej. 16 GB]
+        - Operating system: [e.g. Ubuntu 22.04, Windows 11, macOS 14]
+        - QGIS version: [e.g. 3.34.0]
+        - Plugin version: [see in Plugin Manager]
+        - RAM available: [e.g. 16 GB]
       render: markdown
     validations:
       required: true
@@ -65,17 +65,17 @@ body:
   - type: textarea
     id: logs
     attributes:
-      label: Logs (Opcional)
-      description: Copiar logs de Ver > Paneles > Mensajes de Registro
+      label: Logs (Optional)
+      description: Copy logs from View > Panels > Log Messages
       render: shell
 
   - type: dropdown
     id: contribution
     attributes:
-      label: ¿Te gustaría enviar un PR?
+      label: Would you like to submit a PR?
       options:
         - "No"
-        - "Sí, me gustaría intentarlo"
-        - "Sí, ya estoy trabajando en ello"
+        - "Yes, I'd like to try"
+        - "Yes, I'm already working on it"
     validations:
       required: true

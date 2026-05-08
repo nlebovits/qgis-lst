@@ -1,14 +1,18 @@
 """Dialog for Landsat LST plugin."""
 
 import os
+import tempfile
 import webbrowser
 
-from qgis.core import Qgis, QgsMessageLog, QgsProject
+import fsspec
+import rioxarray  # noqa: F401 - registers .rio accessor on xarray objects
+import xarray as xr
+from qgis.core import Qgis, QgsMessageLog, QgsProject, QgsRasterLayer
 from qgis.PyQt import QtWidgets, uic
 from qgis.PyQt.QtCore import QCoreApplication, QThread, pyqtSignal
 from qgis.PyQt.QtGui import QIcon
 
-from .config import AVAILABLE_TILES, DATE_RANGE
+from .config import AVAILABLE_TILES, DATE_RANGE, S3_CONFIG, ZARR_BASE_URL, ZARR_CONFIG
 
 FORM_CLASS, _ = uic.loadUiType(os.path.join(os.path.dirname(__file__), "dialog.ui"))
 
@@ -143,62 +147,54 @@ class LandsatLSTDialog(QtWidgets.QDialog, FORM_CLASS):
         """
         Load LST data from Zarr store and return as QgsRasterLayer.
 
-        TODO: Implement actual Zarr loading with rioxarray.
-
         Flow:
-        1. Connect to Zarr store via fsspec/s3fs
+        1. Connect to Zarr store via fsspec/s3fs (anonymous S3 access)
         2. Open dataset with xarray.open_zarr()
-        3. Subset by tile_id and date range
-        4. Write to temp GeoTIFF with rioxarray
-        5. Load GeoTIFF as QgsRasterLayer
+        3. Extract LST variable (currently lst_p50 median composite)
+        4. Set spatial dims and CRS for rioxarray
+        5. Write to temp GeoTIFF
+        6. Load GeoTIFF as QgsRasterLayer
 
         Args:
             tile_id: Tile identifier (e.g., "N40W075")
-            start_date: Start date string (YYYY-MM-DD)
-            end_date: End date string (YYYY-MM-DD)
+            start_date: Start date string (YYYY-MM-DD) — reserved for future use
+            end_date: End date string (YYYY-MM-DD) — reserved for future use
 
         Returns:
             QgsRasterLayer or None
         """
-        self.update_progress(20, f"Loading tile {tile_id}...")
+        self.update_progress(20, f"Connecting to {tile_id}...")
 
-        # TODO: Replace this stub with actual implementation
-        # Example implementation outline:
-        #
-        # import xarray as xr
-        # import fsspec
-        # from .config import ZARR_BASE_URL, S3_CONFIG
-        #
-        # url = f"{ZARR_BASE_URL}/{tile_id}"
-        # store = fsspec.get_mapper(url, **S3_CONFIG)
-        # ds = xr.open_zarr(store)
-        #
-        # # Subset by time
-        # ds_subset = ds.sel(time=slice(start_date, end_date))
-        #
-        # # Compute mean or select specific date
-        # lst = ds_subset["lst"].mean(dim="time")
-        #
-        # # Write to temp GeoTIFF
-        # temp_path = tempfile.mktemp(suffix=".tif")
-        # lst.rio.to_raster(temp_path)
-        # self.temp_files.append(temp_path)
-        #
-        # return QgsRasterLayer(temp_path, f"LST {tile_id} {start_date} to {end_date}")
+        url = f"{ZARR_BASE_URL}/{tile_id}"
+        store = fsspec.get_mapper(url, **S3_CONFIG)
 
-        self.update_progress(50, "Creating layer...")
+        self.update_progress(40, "Opening Zarr dataset...")
+        ds = xr.open_zarr(store)
 
-        # Stub: Create a placeholder message
+        self.update_progress(60, "Extracting LST data...")
+        variable_name = ZARR_CONFIG["variable_name"]
+        lst = ds[variable_name]
+
+        lst = lst.rio.set_spatial_dims(x_dim="longitude", y_dim="latitude")
+        lst = lst.rio.write_crs(ZARR_CONFIG["crs"])
+
+        self.update_progress(80, "Writing to GeoTIFF...")
+        temp_path = tempfile.mktemp(suffix=".tif", prefix=f"lst_{tile_id}_")
+        lst.rio.to_raster(temp_path)
+        self.temp_files.append(temp_path)
+
+        self.update_progress(90, "Creating QGIS layer...")
+        layer_name = f"LST {tile_id} ({start_date} to {end_date})"
+        layer = QgsRasterLayer(temp_path, layer_name)
+
         QgsMessageLog.logMessage(
-            f"TODO: Load Zarr data for tile={tile_id}, dates={start_date} to {end_date}",
+            f"Loaded {variable_name} from {url}",
             "Landsat LST",
-            Qgis.Warning,
+            Qgis.Info,
         )
 
-        self.update_progress(100, "TODO: Zarr loading not yet implemented")
-
-        # Return None until implementation is complete
-        return None
+        self.update_progress(100, "Done")
+        return layer
 
     def on_docs_clicked(self):
         """Open documentation in browser."""

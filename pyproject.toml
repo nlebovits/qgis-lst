@@ -12,6 +12,9 @@ addopts = [
     "--cov-report=term-missing",
     "--cov-report=html",
 ]
+markers = [
+    "integration: marks tests requiring network access to Source.Coop (deselect with '-m not integration')",
+]
 
 [tool.coverage.report]
 fail_under = 40

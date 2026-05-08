@@ -109,7 +109,7 @@ from .config import AVAILABLE_TILES
 
 The following need implementation (currently stubs):
 
-1. **dialog.py `_load_lst_layer()`**: 
+1. **dialog.py `_load_lst_layer()`**:
    - Connect to Zarr via fsspec/s3fs
    - Open with xarray.open_zarr()
    - Subset by tile and date range
