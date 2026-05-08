@@ -1,0 +1,30 @@
+# Configuración para qgis-plugin-ci (YAML)
+# Más info: https://opengisch.github.io/qgis-plugin-ci/
+
+plugin_path: censo_argentino_qgis
+github_organization_slug: nlebovits
+project_slug: censo-argentino-qgis
+
+# Archivos a excluir (importante: reducir tamaño del ZIP)
+exclude:
+  - "tests/*"
+  - ".git/*"
+  - ".github/*"
+  - "__pycache__/*"
+  - "*.pyc"
+  - ".pytest_cache/*"
+  - "htmlcov/*"
+  - ".coverage"
+  - ".venv/*"
+  - "requirements-dev.txt"
+  - "requirements.txt"
+  - "pyproject.toml"
+  - "scripts/*"
+  - "plans/*"
+  - "docs/*"
+  - "mkdocs.yml"
+  - ".qgis-plugin-ci"
+  - "CLAUDE.md"
+  - ".gitignore"
+  - ".ruff.toml"
+  - ".pre-commit-config.yaml"
