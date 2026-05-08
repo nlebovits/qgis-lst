@@ -1,131 +1,125 @@
-# Plugin Censo Argentino QGIS - Instrucciones para Claude
+# Landsat LST QGIS Plugin - Instructions for Claude
 
-## Reglas Fundamentales
+## Fundamental Rules
 
-1. **Idioma**: Todo en español (documentación, commits, comentarios, mensajes)
-2. **Sin pandas**: Usar solo DuckDB nativo (`.fetchall()`, no DataFrames)
-3. **Testing**: SIEMPRE usar `.venv/bin/pytest` (NUNCA `pytest` directo)
-4. **Linting**: SIEMPRE usar `.venv/bin/pre-commit` (NUNCA `pre-commit` directo)
-5. **Commits**: Mensajes descriptivos en español, formato convencional
+1. **Language**: English for all documentation, commits, comments, messages
+2. **Testing**: ALWAYS use `.venv/bin/pytest` (NEVER `pytest` directly)
+3. **Linting**: ALWAYS use `.venv/bin/pre-commit` (NEVER `pre-commit` directly)
+4. **Commits**: Descriptive messages in English, conventional format
 
-## Arquitectura del Plugin
+## Plugin Architecture
 
-### Flujo de Datos
+### Data Flow
 ```
-plugin.py → dialog.py → query.py → DuckDB → Parquet (Source.Coop)
+plugin.py → dialog.py → rioxarray → Zarr (Source.Coop)
                             ↓
-                      Caché local (JSON)
+                      temp GeoTIFF → QGIS raster layer
 ```
 
-### Archivos Clave
-- `metadata.txt`: Control de versión del plugin (actualizar antes de release)
-- `query_builders.py`: Toda la lógica de construcción SQL (usar CTEs, no templates)
-- `dialog.py`: Interacciones de interfaz de usuario
-- `query.py`: Gestión de conexiones DuckDB y caché
+### Key Files
+- `metadata.txt`: Plugin version control (update before release)
+- `config.py`: Zarr URLs, tile configuration, S3 settings
+- `dialog.py`: UI interactions and data loading logic
+- `plugin.py`: QGIS plugin entry point
 
-### Decisiones de Diseño
-- **Caché**: Metadatos en `~/.cache/qgis-censo-argentino/` para respuesta instantánea
-- **SQL**: Usar CTEs para prevenir productos cartesianos
-- **Pool de conexiones**: Una conexión DuckDB reutilizable
+### Design Decisions
+- **Zarr via rioxarray**: Cloud-native access without full downloads
+- **Temp GeoTIFF**: Compatibility with older QGIS versions (no native Zarr)
+- **S3 anonymous access**: Public data on Source.Coop
 
-## Comandos Esenciales
+## Essential Commands
 
 ### Testing
 ```bash
-# Ejecutar todos los tests
+# Run all tests
 .venv/bin/pytest tests/ -v
 
-# Con cobertura
+# With coverage
 .venv/bin/pytest tests/ --cov=. --cov-report=term-missing
 
-# Test específico
-.venv/bin/pytest tests/test_query_builders.py -v
+# Specific test
+.venv/bin/pytest tests/test_config.py -v
 ```
 
-### Linting y Formateo
+### Linting and Formatting
 ```bash
-# Verificar y arreglar código
+# Check and fix code
 .venv/bin/pre-commit run --all-files
 
-# Solo archivos staged
+# Only staged files
 .venv/bin/pre-commit run
 ```
 
-## Proceso de Release
+## Release Process
 
-1. Actualizar versión en `metadata.txt`
-2. Crear tag: `git tag -a v0.X.Y -m "Descripción del release"`
+1. Update version in `metadata.txt`
+2. Create tag: `git tag -a v0.X.Y -m "Release description"`
 3. Push: `git push && git push origin v0.X.Y`
-4. CI publica automáticamente a repositorio QGIS
+4. CI automatically publishes to QGIS plugin repository
 
-## Problemas Comunes
+## Common Issues
 
-### Tests fallan localmente
-Instalar extensiones DuckDB:
-```bash
-python -c "import duckdb; con = duckdb.connect(); con.execute('INSTALL spatial'); con.execute('INSTALL httpfs')"
+### Plugin doesn't load in QGIS
+Check: View → Panels → Log Messages
+
+### Missing dependencies
+Install in QGIS Python console:
+```python
+import subprocess, sys
+subprocess.check_call([
+    sys.executable, '-m', 'pip', 'install',
+    'xarray', 'rioxarray', 'fsspec', 's3fs', 'zarr'
+])
 ```
 
-### Plugin no carga en QGIS
-Revisar: Ver → Paneles → Mensajes de registro
+### S3 access errors
+Verify anonymous access works:
+```python
+import fsspec
+store = fsspec.get_mapper(
+    "s3://us-west-2.opendata.source.coop/nlebovits/landsat-lst-test/sample.zarr/N40W075",
+    anon=True
+)
+```
 
-### Release falla en CI
-Verificar secrets `OSGEO_USER` y `OSGEO_PASSWORD` configurados
-
-## Estilo de Escritura
-
-- **Todo en español**: Documentación, commits, comentarios, mensajes
-- **Tono directo**: Sin florituras ni verbosidad excesiva
-- **Ejemplos prácticos**: Código funcional, no teórico
-
-## Convenciones de Código
+## Code Conventions
 
 ```python
-# Variables y funciones: snake_case
-def load_census_layer(variable_codes, geo_level):
-    total_rows = len(result)
+# Variables and functions: snake_case
+def load_lst_layer(tile_id, start_date, end_date):
+    temp_path = create_temp_geotiff()
 
-# Constantes: UPPER_CASE
-MAX_COLUMNS = 100
+# Constants: UPPER_CASE
+ZARR_BASE_URL = "s3://..."
 
-# Clases: PascalCase
-class DuckDBConnectionPool:
+# Classes: PascalCase
+class LandsatLSTDialog:
 
-# Imports: estándar → terceros → locales
-import json
-from pathlib import Path
+# Imports: standard → third-party → local
+import os
+import tempfile
 
-import duckdb
-from qgis.core import QgsVectorLayer
+import xarray as xr
+import rioxarray
 
-from .query_builders import build_pivot_columns
+from .config import AVAILABLE_TILES
 ```
 
-## Seguridad
+## TODO: Implementation Tasks
 
-### Falsos Positivos de Bandit (B608)
+The following need implementation (currently stubs):
 
-El portal de plugins de QGIS ejecuta Bandit con configuración predeterminada y reporta
-advertencias B608 (SQL injection) en `query.py` y `dialog.py`. **Estos son falsos positivos.**
+1. **dialog.py `_load_lst_layer()`**: 
+   - Connect to Zarr via fsspec/s3fs
+   - Open with xarray.open_zarr()
+   - Subset by tile and date range
+   - Write to temp GeoTIFF with rioxarray
+   - Return QgsRasterLayer
 
-**Por qué no hay riesgo:**
-- Todas las URLs en f-strings vienen de `CENSUS_CONFIG` (constantes en `config.py`)
-- Los parámetros de usuario se pasan via placeholders `?` con `con.execute(query, params)`
-- No hay concatenación de entrada de usuario en las consultas SQL
+2. **Tests**: Update test suite for new architecture
 
-**Ejemplo seguro:**
-```python
-# URL viene de config, no de usuario
-census_url = config["urls"]["census"]  # Constante en config.py
-query = f"SELECT * FROM '{census_url}' WHERE id = ?"
-con.execute(query, [user_provided_id])  # Parámetro via placeholder
-```
+## Resources
 
-Nuestro CI local skipa B608 en `pyproject.toml` porque entendemos el contexto.
-
-## Recursos
-
-- **Repositorio**: https://github.com/nlebovits/censo-argentino-qgis
-- **Documentación**: https://nlebovits.github.io/censo-argentino-qgis/
-- **Plugin QGIS**: https://plugins.qgis.org/plugins/censo_argentino_qgis/
-- **Datos**: https://source.coop/nlebovits/censo-argentino
+- **Repository**: https://github.com/nlebovits/landsat-lst
+- **Sample Data**: s3://us-west-2.opendata.source.coop/nlebovits/landsat-lst-test/sample.zarr/
+- **Issue #15**: Validation ticket for QGIS plugin approach

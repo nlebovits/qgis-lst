@@ -1,27 +1,27 @@
-site_name: Censo Argentino
-site_description: Plugin de QGIS para explorar datos del censo argentino desde Source.Coop
+site_name: Landsat LST
+site_description: QGIS plugin to load Landsat Land Surface Temperature data from Zarr stores
 site_author: Nissim Lebovits
-site_url: https://nlebovits.github.io/censo-argentino-qgis/
-repo_name: nlebovits/censo-argentino-qgis
-repo_url: https://github.com/nlebovits/censo-argentino-qgis
+site_url: https://nlebovits.github.io/landsat-lst/
+repo_name: nlebovits/landsat-lst
+repo_url: https://github.com/nlebovits/landsat-lst
 edit_uri: edit/main/docs/
 
 theme:
   name: material
-  language: es
+  language: en
   palette:
     - scheme: default
-      primary: indigo
-      accent: indigo
+      primary: deep-orange
+      accent: orange
       toggle:
         icon: material/brightness-4
-        name: Cambiar a modo oscuro
+        name: Switch to dark mode
     - scheme: slate
-      primary: indigo
-      accent: indigo
+      primary: deep-orange
+      accent: orange
       toggle:
         icon: material/brightness-7
-        name: Cambiar a modo claro
+        name: Switch to light mode
   features:
     - navigation.top
     - search.suggest
@@ -43,11 +43,8 @@ markdown_extensions:
       permalink: true
 
 nav:
-  - Inicio: index.md
-  - Instalación: instalacion.md
-  - Guía de Usuario: guia-usuario.md
-  - Modo SQL: sql.md
-  - Solución de Problemas: solucion-problemas.md
-  - Desarrollo: desarrollo.md
-  - Contribuir: contribuir.md
+  - Home: index.md
+  - Installation: installation.md
+  - Usage: usage.md
+  - Development: development.md
   - Changelog: CHANGELOG.md

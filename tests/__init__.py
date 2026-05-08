@@ -1,1 +1,1 @@
-# Test suite for censo-argentino-qgis plugin
+# Test suite for landsat-lst plugin

@@ -1,4 +1,4 @@
-name: Publicar Release
+name: Publish Release
 
 on:
   push:
@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: 'Versión a publicar (ej: 0.4.1)'
+        description: 'Version to publish (e.g., 0.1.0)'
         required: true
         type: string
 
@@ -20,15 +20,15 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
-      - name: Configurar Python
+      - name: Setup Python
         uses: actions/setup-python@v6
         with:
           python-version: '3.12'
 
-      - name: Instalar qgis-plugin-ci
+      - name: Install qgis-plugin-ci
         run: pip3 install qgis-plugin-ci
 
-      - name: Extraer versión
+      - name: Extract version
         id: version
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
@@ -41,35 +41,35 @@ jobs:
             echo "tag=${GITHUB_REF#refs/tags/}" >> $GITHUB_OUTPUT
           fi
 
-      - name: Verificar versión en metadata.txt
+      - name: Verify version in metadata.txt
         run: |
-          METADATA_VERSION=$(grep '^version=' censo_argentino_qgis/metadata.txt | cut -d'=' -f2)
+          METADATA_VERSION=$(grep '^version=' landsat_lst/metadata.txt | cut -d'=' -f2)
           if [ "$METADATA_VERSION" != "${{ steps.version.outputs.version }}" ]; then
-            echo "Error: ¡Versiones no coinciden!"
-            echo "  Versión del tag: ${{ steps.version.outputs.version }}"
-            echo "  Versión en metadata.txt: $METADATA_VERSION"
+            echo "Error: Version mismatch!"
+            echo "  Tag version: ${{ steps.version.outputs.version }}"
+            echo "  metadata.txt version: $METADATA_VERSION"
             exit 1
           fi
-          echo "✓ Versión coincide: $METADATA_VERSION"
+          echo "Version matches: $METADATA_VERSION"
 
-      - name: Verificar secrets configurados
+      - name: Verify secrets configured
         run: |
-          echo "Verificando secrets..."
+          echo "Verifying secrets..."
           if [ -z "${{ secrets.OSGEO_USER }}" ]; then
-            echo "❌ ERROR: OSGEO_USER no está configurado"
+            echo "ERROR: OSGEO_USER not configured"
             exit 1
           else
-            echo "✓ OSGEO_USER está configurado"
+            echo "OSGEO_USER is configured"
           fi
 
           if [ -z "${{ secrets.OSGEO_PASSWORD }}" ]; then
-            echo "❌ ERROR: OSGEO_PASSWORD no está configurado"
+            echo "ERROR: OSGEO_PASSWORD not configured"
             exit 1
           else
-            echo "✓ OSGEO_PASSWORD está configurado"
+            echo "OSGEO_PASSWORD is configured"
           fi
 
-      - name: Extraer changelog para esta versión
+      - name: Extract changelog for this version
         id: changelog
         run: |
           VERSION="${{ steps.version.outputs.version }}"
@@ -81,11 +81,11 @@ jobs:
           echo "$CHANGELOG" >> $GITHUB_OUTPUT
           echo "EOF" >> $GITHUB_OUTPUT
 
-      - name: Empaquetar plugin con qgis-plugin-ci
+      - name: Package plugin with qgis-plugin-ci
         run: |
           qgis-plugin-ci package ${{ steps.version.outputs.version }}
 
-      - name: Crear GitHub Release y subir ZIP
+      - name: Create GitHub Release and upload ZIP
         uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ steps.version.outputs.tag }}
@@ -95,7 +95,7 @@ jobs:
           draft: false
           prerelease: false
 
-      - name: Publicar en plugins.qgis.org
+      - name: Publish to plugins.qgis.org
         env:
           OSGEO_USERNAME: ${{ secrets.OSGEO_USER }}
           OSGEO_PASSWORD: ${{ secrets.OSGEO_PASSWORD }}
@@ -105,13 +105,13 @@ jobs:
             --osgeo-username "$OSGEO_USERNAME" \
             --osgeo-password "$OSGEO_PASSWORD"
 
-      - name: Resumen del Release
+      - name: Release Summary
         run: |
-          echo "## Release Publicado ✓" >> $GITHUB_STEP_SUMMARY
+          echo "## Release Published" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
-          echo "**Versión:** ${{ steps.version.outputs.version }}" >> $GITHUB_STEP_SUMMARY
+          echo "**Version:** ${{ steps.version.outputs.version }}" >> $GITHUB_STEP_SUMMARY
           echo "**Tag:** ${{ steps.version.outputs.tag }}" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
-          echo "### Publicado en:" >> $GITHUB_STEP_SUMMARY
-          echo "- ✓ GitHub Release: https://github.com/${{ github.repository }}/releases/tag/${{ steps.version.outputs.tag }}" >> $GITHUB_STEP_SUMMARY
-          echo "- ✓ Repositorio oficial de QGIS: https://plugins.qgis.org/plugins/censo_argentino_qgis/" >> $GITHUB_STEP_SUMMARY
+          echo "### Published to:" >> $GITHUB_STEP_SUMMARY
+          echo "- GitHub Release: https://github.com/${{ github.repository }}/releases/tag/${{ steps.version.outputs.tag }}" >> $GITHUB_STEP_SUMMARY
+          echo "- QGIS Plugin Repository: https://plugins.qgis.org/plugins/landsat_lst/" >> $GITHUB_STEP_SUMMARY

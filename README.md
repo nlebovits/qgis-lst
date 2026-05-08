@@ -1,58 +1,110 @@
-# Plugin de Censo Argentino para QGIS
+# Landsat LST QGIS Plugin
 
-Plugin de QGIS para cargar datos de los censos nacionales argentinos (1991, 2001, 2010, 2022) del INDEC desde [Source.Coop](https://source.coop/nlebovits/censo-argentino) (licencia CC-BY-4.0).
+QGIS plugin to load Landsat-derived Land Surface Temperature (LST) data from cloud-optimized Zarr stores on [Source.Coop](https://source.coop/nlebovits/landsat-lst-test).
 
-[![Documentation](https://img.shields.io/badge/docs-mkdocs-blue)](https://nlebovits.github.io/censo-argentino-qgis/)
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
 
-![](docs/imgs/ejemplo.png)
+## Status
 
-## 📚 Documentación
+**Work in Progress** - This plugin is under active development.
 
-**[Documentación completa](https://nlebovits.github.io/censo-argentino-qgis/)**
+## Features
 
-- [Instalación](https://nlebovits.github.io/censo-argentino-qgis/instalacion/)
-- [Inicio Rápido](https://nlebovits.github.io/censo-argentino-qgis/inicio-rapido/)
-- [Modo SQL](https://nlebovits.github.io/censo-argentino-qgis/sql/)
-- [Desarrollo](https://nlebovits.github.io/censo-argentino-qgis/desarrollo/)
-- [Contribuir](https://nlebovits.github.io/censo-argentino-qgis/contribuir/)
+- Load LST raster data from Zarr stores without downloading entire datasets
+- Select geographic tiles and date ranges
+- Automatic spatial subsetting to current map extent
+- Uses rioxarray for efficient cloud-native data access
 
-## Instalación
+## Installation
 
-**Método recomendado - Repositorio oficial de QGIS:**
+**Requirements:**
+- QGIS 3.28 or later
+- Python packages: xarray, rioxarray, fsspec, s3fs, zarr
 
-1. Abrir QGIS
-2. Ir a **Complementos → Administrar e instalar complementos**
-3. En la pestaña **Todos**, buscar "Censo Argentino"
-4. Hacer clic en **Instalar complemento**
-5. El plugin aparecerá en **Complementos → Censo Argentino**
+**Install dependencies in QGIS Python console:**
 
-**Instalación manual desde ZIP:**
+```python
+import subprocess, sys
+subprocess.check_call([
+    sys.executable, '-m', 'pip', 'install',
+    'xarray', 'rioxarray', 'fsspec', 's3fs', 'zarr'
+])
+```
 
-Si necesitas instalar una versión específica, puedes descargar el archivo ZIP desde [Releases](https://github.com/nlebovits/censo-argentino-qgis/releases) e instalar desde la pestaña **Instalar desde ZIP** en el administrador de complementos.
+Then restart QGIS.
 
-**Nota sobre dependencias:** El plugin requiere el paquete Python `duckdb`. **Recomendación:** Instala primero el plugin [QDuckDB](https://plugins.qgis.org/plugins/qduckdb/) y actívalo antes de instalar Censo Argentino, esto evita problemas con `pip install duckdb`. Si encuentras errores, consulta la [Guía de Solución de Problemas](https://nlebovits.github.io/censo-argentino-qgis/solucion-problemas/#error-modulo-duckdb-no-encontrado).
+**Install plugin:**
 
-**Nota sobre rendimiento:** La primera vez que uses el plugin, tardará 5-15 segundos en cargar metadatos del censo (variables, categorías, códigos geográficos). Estos datos se cachean localmente y en usos posteriores todo carga instantáneamente. Ver más en [Rendimiento y Caché](https://nlebovits.github.io/censo-argentino-qgis/solucion-problemas/#rendimiento-y-tiempos-de-carga).
+1. Download the latest release ZIP from [Releases](https://github.com/nlebovits/landsat-lst/releases)
+2. In QGIS: Plugins → Manage and Install Plugins → Install from ZIP
+3. Select the downloaded ZIP file
+4. The plugin appears under Plugins → Landsat LST
 
-## Demo
+## Usage
 
-![Demo del plugin](docs/imgs/ejemplo.gif)
+1. Open the plugin: Plugins → Landsat LST
+2. Select a tile from the dropdown
+3. Choose a date range
+4. Click "Load Layer"
 
-## Desarrollo y Contribución
+The plugin will:
+1. Connect to the Zarr store on Source.Coop
+2. Read the spatial subset using rioxarray
+3. Write a temporary GeoTIFF
+4. Load as a QGIS raster layer
 
-Ver la [guía de desarrollo](https://nlebovits.github.io/censo-argentino-qgis/desarrollo/) para:
-- Arquitectura del plugin
-- Configuración de entorno de desarrollo
-- Ejecución de tests
-- Proceso de release
+## Data Source
 
-¡Las contribuciones son bienvenidas! Ver la [guía de contribución](https://nlebovits.github.io/censo-argentino-qgis/contribuir/).
+Sample Zarr store location:
+```
+s3://us-west-2.opendata.source.coop/nlebovits/landsat-lst-test/sample.zarr/
+```
 
-## Licencia
+Available tiles:
+- `N40W075` - Philadelphia / New York region (40-45°N, 75-70°W)
+- `N45W075` - Montreal / Vermont region (45-50°N, 75-70°W)
 
-Apache 2.0 - Ver [LICENSE](LICENSE) para más detalles.
+## Development
 
-## Autor
+```bash
+# Clone the repository
+git clone https://github.com/nlebovits/landsat-lst.git
+cd landsat-lst
+
+# Create virtual environment
+python -m venv .venv
+source .venv/bin/activate
+
+# Install development dependencies
+pip install -r requirements-dev.txt
+
+# Install pre-commit hooks
+pre-commit install
+
+# Run tests
+pytest tests/ -v
+
+# Run linting
+ruff check .
+ruff format .
+```
+
+## Architecture
+
+```
+Zarr on Source.Coop → rioxarray spatial subset → temp GeoTIFF → QGIS raster layer
+```
+
+This approach works on older QGIS versions (3.28 LTS) that don't have native GDAL Zarr support.
+
+## License
+
+Apache 2.0 - See [LICENSE](LICENSE) for details.
+
+## Author
 
 Nissim Lebovits - [nlebovits@pm.me](mailto:nlebovits@pm.me)
+
+## Related
+
+- [Issue #15](https://github.com/nlebovits/landsat-lst/issues/15) - Validate Zarr consumption path with QGIS plugin

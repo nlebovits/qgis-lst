@@ -1,4 +1,4 @@
-"""Shared test fixtures for censo-argentino-qgis tests."""
+"""Shared test fixtures for landsat-lst tests."""
 
 import sys
 import tempfile
@@ -9,12 +9,12 @@ import pytest
 
 
 def pytest_addoption(parser):
-    """Agregar opciones personalizadas de pytest."""
+    """Add custom pytest options."""
     parser.addoption(
-        "--run-benchmarks",
+        "--run-integration",
         action="store_true",
         default=False,
-        help="Ejecutar benchmarks de rendimiento (requiere conexión a internet)",
+        help="Run integration tests (requires internet connection)",
     )
 
 
@@ -25,29 +25,23 @@ sys.modules["qgis.PyQt"] = MagicMock()
 sys.modules["qgis.PyQt.QtCore"] = MagicMock()
 sys.modules["qgis.PyQt.QtWidgets"] = MagicMock()
 sys.modules["qgis.PyQt.QtGui"] = MagicMock()
+sys.modules["qgis.utils"] = MagicMock()
 
 
 @pytest.fixture
-def temp_cache_dir():
-    """Temporary cache directory for testing."""
+def temp_dir():
+    """Temporary directory for testing."""
     with tempfile.TemporaryDirectory() as tmpdir:
         yield Path(tmpdir)
 
 
 @pytest.fixture
-def sample_variables():
-    """Sample variable data for testing."""
-    return [
-        ("POB_TOT_P", "Población total"),
-        ("VIVIENDA_TOT", "Total de viviendas"),
-        ("HOGAR_TOT", "Total de hogares"),
-    ]
-
-
-@pytest.fixture
-def sample_geo_codes():
-    """Sample geographic codes for testing."""
+def sample_tile_config():
+    """Sample tile configuration for testing."""
     return {
-        "PROV": [("02", "CABA"), ("06", "Buenos Aires")],
-        "DEPTO": [("02007", "Comuna 1"), ("06007", "Adolfo Alsina")],
+        "N40W075": {
+            "name": "N40W075",
+            "bounds": (-75.0, 40.0, -70.0, 45.0),
+            "description": "Philadelphia / New York region",
+        },
     }

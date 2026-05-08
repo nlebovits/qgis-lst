@@ -1,31 +1,33 @@
-# Censo Argentino
+# Landsat LST
 
-Plugin de QGIS para explorar datos del censo argentino directamente desde la nube.
+QGIS plugin to load Landsat Land Surface Temperature data from cloud-optimized Zarr stores.
 
-## ¿Qué hace?
+## What does it do?
 
-Consulta datos de los censos nacionales argentinos (1991, 2001, 2010, 2022) alojados en [Source.Coop](https://source.coop/nlebovits/censo-argentino) y los carga como capas vectoriales en QGIS. No requiere descargar archivos — los datos se consultan remotamente mediante DuckDB.
+Loads LST data from [Source.Coop](https://source.coop/nlebovits/landsat-lst-test) and displays it as raster layers in QGIS. Uses rioxarray for efficient spatial subsetting without downloading entire datasets.
 
-## Características
+## Features
 
-- **Exploración visual**: Seleccione variables del censo desde una interfaz gráfica
-- **Consultas SQL**: Acceso directo a DuckDB para análisis avanzados
-- **Filtros geográficos**: Por provincia, departamento, o extensión del mapa
-- **Sin descargas**: Los datos se consultan directamente desde Source.Coop
-- **Caché local**: Los metadatos se guardan para cargas más rápidas
+- **Cloud-native access**: Read directly from Zarr stores on S3
+- **Spatial subsetting**: Clip to current map extent
+- **Temporal queries**: Select date ranges
+- **QGIS 3.28+ support**: Works on older versions via temp GeoTIFF conversion
 
-## Inicio rápido
+## Quick Start
 
-1. [Instale el plugin](instalacion.md)
-2. Abra **Complementos → Censo Argentino**
-3. Seleccione una variable y haga clic en **Cargar Capa**
+1. [Install the plugin](installation.md)
+2. Open **Plugins → Landsat LST**
+3. Select a tile and date range
+4. Click **Load Layer**
 
-!!! info "Primera vez"
-    La primera vez que abras el plugin tardará 5-15 segundos en cargar metadatos. Estos se cachean localmente y en usos posteriores todo carga instantáneamente. [Más info sobre rendimiento →](solucion-problemas.md#rendimiento-y-tiempos-de-carga)
+## Data Source
 
-## Fuente de datos
+Sample data is available at:
+```
+s3://us-west-2.opendata.source.coop/nlebovits/landsat-lst-test/sample.zarr/
+```
 
-Los datos provienen del [INDEC](https://www.indec.gob.ar/) (Instituto Nacional de Estadística y Censos) y están disponibles bajo licencia CC-BY-4.0.
+Available tiles:
 
-- [Dataset en Source.Coop](https://source.coop/nlebovits/censo-argentino)
-- [Documentación del dataset](https://data.source.coop/nlebovits/censo-argentino/README.md)
+- **N40W075** - Philadelphia / New York region (40-45°N, 75-70°W)
+- **N45W075** - Montreal / Vermont region (45-50°N, 75-70°W)

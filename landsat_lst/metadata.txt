@@ -1,0 +1,15 @@
+[general]
+name=Landsat LST
+description=Load Landsat Land Surface Temperature data from Zarr stores
+about=Plugin to load and visualize Landsat-derived Land Surface Temperature (LST) data from cloud-optimized Zarr stores on Source.Coop. Uses rioxarray for efficient spatial subsetting and supports temporal queries across the Landsat archive.
+version=0.1.0
+qgisMinimumVersion=3.28
+author=Nissim Lebovits
+email=nlebovits@pm.me
+repository=https://github.com/nlebovits/landsat-lst
+tracker=https://github.com/nlebovits/landsat-lst/issues
+homepage=https://github.com/nlebovits/landsat-lst
+category=Raster
+icon=icon.png
+tags=landsat,lst,temperature,raster,zarr,climate,remote sensing
+external_deps=xarray,rioxarray,fsspec,s3fs

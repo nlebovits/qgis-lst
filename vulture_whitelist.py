@@ -1,33 +1,31 @@
-"""Vulture whitelist - falsos positivos para código QGIS.
+"""Vulture whitelist - false positives for QGIS plugin code.
 
-Vulture detecta código "muerto" pero no entiende el contexto de plugins QGIS.
-Estos identificadores son usados por QGIS en tiempo de ejecución.
+Vulture detects "dead" code but doesn't understand QGIS plugin context.
+These identifiers are used by QGIS at runtime.
 
-Formato: usar atributos de _ (underscore) para indicar nombres usados.
+Format: use attributes of _ (underscore) to indicate used names.
 """
 
-# Objeto placeholder para whitelist
+# Placeholder object for whitelist
 _ = type("_", (), {})()
 
 # === QGIS Plugin Entry Points ===
-_.classFactory  # __init__.py - punto de entrada del plugin
-_.initGui  # plugin.py - inicialización de GUI por QGIS
-_.unload  # plugin.py - descarga del plugin por QGIS
+_.classFactory  # __init__.py - plugin entry point
+_.initGui  # plugin.py - GUI initialization by QGIS
+_.unload  # plugin.py - plugin unload by QGIS
 
 # === QGIS Plugin Lifecycle ===
-_.iface  # Interfaz principal de QGIS pasada al plugin
-_.run  # Ejecutado cuando el usuario hace clic en el botón del plugin
+_.iface  # Main QGIS interface passed to plugin
+_.run  # Executed when user clicks plugin button
 
 # === PyQt Signals ===
 _.finished  # QThread.finished signal
-_.progress  # Señal de progreso personalizada
+_.progress  # Custom progress signal
+_.error  # Custom error signal
 
 # === Test Fixtures ===
-_.temp_cache_dir  # conftest.py fixture
-_.sample_variables  # conftest.py fixture
-_.sample_geo_codes  # conftest.py fixture
-_.duckdb_connection  # test_benchmarks.py fixture
-_.census_urls  # test_benchmarks.py fixture
+_.temp_dir  # conftest.py fixture
+_.sample_tile_config  # conftest.py fixture
 
 # === pytest hooks ===
-_.pytest_addoption  # conftest.py - agrega opciones CLI
+_.pytest_addoption  # conftest.py - adds CLI options

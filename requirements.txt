@@ -1,4 +1,8 @@
-# Dependencias de ejecución para el plugin censo-argentino-qgis
-# Este plugin NO es un paquete Python - se instala copiándolo al directorio de plugins de QGIS
+# Runtime dependencies for the landsat-lst QGIS plugin
+# This plugin is NOT a Python package - it's installed by copying to the QGIS plugins directory
 
-duckdb>=1.5.2
+xarray>=2024.1.0
+rioxarray>=0.15.0
+fsspec>=2024.2.0
+s3fs>=2024.2.0
+zarr>=2.16.0

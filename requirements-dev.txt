@@ -1,23 +1,23 @@
-# Dependencias de desarrollo para el plugin censo-argentino-qgis
+# Development dependencies for the landsat-lst QGIS plugin
 
-# Incluye dependencias de ejecución
+# Include runtime dependencies
 -r requirements.txt
 
 # Testing
 pytest>=9.0.3
 pytest-cov>=7.1.0
 
-# Linting y formateo
+# Linting and formatting
 ruff>=0.15.12
 
 # Pre-commit hooks
 pre-commit>=4.6.0
 
-# Seguridad
+# Security
 bandit>=1.9.4
 pip-audit>=2.10.0
 
-# Calidad de código
+# Code quality
 vulture>=2.16
 xenon>=0.9.3
 codespell>=2.4.2
@@ -26,5 +26,5 @@ deptry>=0.25.1
 # Type checking
 ty>=0.0.32
 
-# Commits convencionales
+# Conventional commits
 commitizen>=4.13.10
