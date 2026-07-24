@@ -4,27 +4,27 @@
 -r requirements.txt
 
 # Testing
-pytest>=9.0.3
+pytest>=9.1.1
 pytest-cov>=7.1.0
 
 # Linting and formatting
-ruff>=0.15.12
+ruff>=0.16.0
 
 # Pre-commit hooks
-pre-commit>=4.6.0
+pre-commit>=4.6.1
 
 # Security
 bandit>=1.9.4
-pip-audit>=2.10.0
+pip-audit>=2.10.1
 
 # Code quality
 vulture>=2.16
 xenon>=0.9.3
-codespell>=2.4.2
+codespell>=2.4.3
 deptry>=0.25.1
 
 # Type checking
-ty>=0.0.32
+ty>=0.0.63
 
 # Conventional commits
-commitizen>=4.13.10
+commitizen>=4.16.5
